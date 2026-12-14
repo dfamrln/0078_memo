@@ -1,26 +1,58 @@
-# Memo — Aplikasi Catatan Pribadi dengan Kunci PIN dan Biometrik
+# Memo — Aplikasi Catatan Pribadi dengan Kunci PIN
 
 ## Perkenalan Aplikasi
 
-**Memo** adalah aplikasi catatan pribadi berbasis Android yang dibangun menggunakan **Kotlin**, **Jetpack Compose (Material Design 3)**, **Navigation Compose**, dan basis data **PostgreSQL (Supabase)** dengan backend **Node.js & Express.js**. Aplikasi ini dirancang untuk membantu pengguna mencatat teks maupun daftar tugas (*checklist*), menyimpan template catatan, mengelompokkan catatan dengan label, mengatur pengingat waktu, serta mengamankan catatan pribadi menggunakan kunci **PIN dan biometrik**.
+**Memo** adalah aplikasi catatan pribadi berbasis Android yang dibangun menggunakan **Kotlin**, **Jetpack Compose (Material Design 3)**, **Navigation Compose**, dan arsitektur **MVVM**, dengan backend **Node.js & Express.js** dan basis data **PostgreSQL (Supabase)**. Aplikasi ini membantu pengguna mencatat teks maupun daftar tugas (*checklist*), menyimpan template catatan, mengelompokkan catatan dengan label, mengatur pengingat waktu, serta mengamankan catatan pribadi dengan kunci **PIN**.
 
-* **Repositori Aplikasi Android:** `0078_Memo`
-* **Repositori REST API Backend:** `0078_API_memo`
+Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`).
+
+* **Repositori Aplikasi Android (ini):** [`0078_memo`](https://github.com/dfamrln/0078_memo)
+* **Repositori REST API Backend:** [`0078_API_memo`](https://github.com/dfamrln/0078_API_memo)
 
 ---
 
-## Status Fitur (Mengacu pada SRS v1.1)
+## Cara Menjalankan
 
-| Fitur | Keterangan | Status |
-| :--- | :--- | :--- |
-| **Autentikasi** | Register, login, JWT (access & refresh token), logout | Sedang dikerjakan |
-| **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | Sedang dikerjakan |
-| **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | Belum |
-| **Manajemen Checklist** | CRUDS item checklist di dalam catatan | Belum |
-| **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
-| **Template Catatan** | CRUDS template catatan & pakai saat buat catatan | Belum |
-| **Kunci Catatan** | Verifikasi PIN, `BiometricPrompt`, auto-lock & `FLAG_SECURE` | Belum |
-| **Penyimpanan File Lokal** | Lampiran foto (maks. 5 MB), ekspor & impor `.txt`/`.md` | Belum |
+1. Jalankan backend dari repo `0078_API_memo` (lihat README di repo tersebut).
+2. Buka project ini di Android Studio, tunggu Gradle sync selesai.
+3. Alamat API diatur di `app/build.gradle.kts` (`BASE_URL`). Bawaan `http://10.0.2.2:3000/` untuk emulator; untuk HP asli ganti dengan IP laptop.
+4. Jalankan aplikasi di emulator atau HP (Android 8.0 / API 26 ke atas).
+
+---
+
+## Status Fitur (Mengacu pada SRS v1.2)
+
+| No | Fitur (Bab SRS) | Keterangan | Status |
+| :--- | :--- | :--- | :--- |
+| 3.1 | **Autentikasi** | Register, login, JWT (access & refresh token), logout, sesi tersimpan | Selesai (API & Android) |
+| 3.2 | **Otorisasi** | Satu peran User, akses berdasarkan login dan kepemilikan data | Selesai (API), navigasi terlindungi (Android) |
+| 3.3 | **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | API selesai; Android: daftar & pencarian selesai, form/detail sedang dikerjakan |
+| 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | API selesai; Android belum |
+| 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Belum |
+| 3.6 | **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
+| 3.7 | **Manajemen Template Catatan** | CRUDS template & pakai saat membuat catatan | Belum |
+| 3.8 | **Kunci Catatan (PIN)** | PIN, kunci otomatis, `FLAG_SECURE`, reset PIN | Sebagian (isi catatan terkunci disembunyikan di API) |
+| 3.9 | **Penyimpanan File Lokal** | Lampiran foto (maks. 5 MB), ekspor & impor `.txt`/`.md` | Belum |
+
+---
+
+## Struktur Project
+
+```
+app/src/main/java/com/example/memo/
+├── MainActivity.kt              # NavHost (Navigation Compose)
+├── MemoApplication.kt
+├── di/AppContainer.kt           # penyedia Retrofit, DataStore, repository
+├── data/
+│   ├── local/TokenManager.kt    # simpan token di DataStore (bukan Room)
+│   ├── remote/                  # ApiService, DTO, interceptor, refresh token otomatis
+│   └── repository/              # AuthRepository, CatatanRepository
+├── navigation/Screen.kt
+├── screen/                      # UI Compose + ViewModel per fitur
+└── ui/theme/
+database/schema.sql              # skema PostgreSQL (Supabase)
+docs/                            # SRS v1.2 dan kode PlantUML diagram
+```
 
 ---
 
@@ -35,3 +67,12 @@
 ### Minggu 3 (26 November 2026 – 2 Desember 2026)
 * **Pembaruan Skema Basis Data (8 Tabel & Supabase):** Penyesuaian `database/schema.sql` mengikuti SRS v1.1 (penambahan tabel `template_catatan`, penghapusan peran Admin, aktivasi RLS, serta penerapan skema di Supabase PostgreSQL).
 * **Inisialisasi Backend REST API (`0078_API_memo`):** Setup proyek Express.js, konfigurasi koneksi database Supabase (`pg`), dan pengujian endpoint `/api/health`.
+
+### Minggu 4 – 5 (3 Desember 2026 – 16 Desember 2026) *(Gabungan Minggu 4 & 5)*
+* **Revisi SRS ke v1.2:** biometrik dihapus (kunci catatan hanya dengan PIN), diagram dibuat ulang dengan PlantUML (use case, activity, ERD, kamus data), proyek dibagi menjadi dua repositori. Dokumen dan kode diagram disimpan di folder `docs/`.
+* **Konfigurasi Android:** `minSdk` diturunkan ke 26 sesuai SRS (Android 8.0), penambahan Retrofit, OkHttp, DataStore, dan ViewModel Compose, serta izin `INTERNET`.
+* **Lapisan data (MVVM):** `ApiService`, DTO, `TokenManager` (DataStore), interceptor `Authorization: Bearer`, dan refresh token otomatis saat access token kedaluwarsa (REQ-AUTH-6, REQ-AUTH-7).
+* **Autentikasi terhubung ke API:** `AuthViewModel` untuk login, register (validasi dan pesan error per isian dari server), logout, dan pengecekan sesi saat aplikasi dibuka (REQ-AUTH-1 s.d. 9, REQ-OTO-2).
+* **Daftar catatan dari API:** `CatatanViewModel` dengan pencarian ke server, catatan tersemat di atas, warna, label, ikon pin/gembok/pengingat/lampiran, keadaan kosong, serta pesan error dan tombol coba lagi (REQ-CAT-3, REQ-CAT-8, REQ-CAT-9, REQ-LOCK-4).
+* **Backend (`0078_API_memo`):** endpoint autentikasi, CRUDS catatan, dan CRUDS label selesai dan sudah diuji.
+
