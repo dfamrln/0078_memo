@@ -24,6 +24,7 @@ import com.example.memo.screen.auth.AuthViewModel
 import com.example.memo.screen.auth.LoginScreen
 import com.example.memo.screen.auth.RegisterScreen
 import com.example.memo.screen.catatan.CatatanListScreen
+import com.example.memo.screen.catatan.CatatanViewModel
 import com.example.memo.ui.theme.MemoTheme
 
 class MainActivity : ComponentActivity() {
@@ -96,7 +97,9 @@ private fun MemoNavHost() {
             )
         }
         composable(Screen.CatatanList.route) {
+            val catatanViewModel: CatatanViewModel = viewModel(factory = CatatanViewModel.Factory)
             CatatanListScreen(
+                viewModel = catatanViewModel,
                 onTambahCatatan = { /* Form catatan dikerjakan pada tahap berikutnya (REQ-CAT-1) */ },
                 onLogout = { authViewModel.logout { navController.goToLogin() } }
             )
