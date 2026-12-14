@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Memo: skema basis data PostgreSQL (Supabase)
 -- Cara pakai: buka Supabase > SQL Editor > New query > tempel isi file ini > Run.
--- Skema ini sesuai dengan Kamus Data pada SRS (Appendix B.5).
+-- Skema ini sesuai dengan Kamus Data pada SRS v1.2 (Lampiran B.4).
 -- =====================================================================
 
 -- 1. users ------------------------------------------------------------
@@ -106,4 +106,4 @@ ALTER TABLE catatan_label    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE checklist_item   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pengingat        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE template_catatan ENABLE ROW LEVEL SECURITY;
-ALTER TABLE refresh_tokens   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE refresh_tokens   ENABLE ROW LEVEL SECURITY;
