@@ -3,4 +3,7 @@
     <string name="masuk">Masuk</string>
     <string name="daftar_akun">Buat Akun Baru</string>
     <string name="memo_saya">Memo Saya</string>
+    <string name="tambah_catatan">Catatan Baru</string>
+    <string name="detail_catatan">Detail Catatan</string>
+    <string name="edit_catatan">Ubah Catatan</string>
 </resources>

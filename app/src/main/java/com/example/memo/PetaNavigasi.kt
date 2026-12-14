@@ -13,12 +13,20 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.memo.route.DestinasiDetail
+import com.example.memo.route.DestinasiEdit
+import com.example.memo.route.DestinasiEntry
 import com.example.memo.route.DestinasiHome
 import com.example.memo.route.DestinasiLogin
 import com.example.memo.route.DestinasiRegister
+import com.example.memo.view.DetailCatatanScreen
+import com.example.memo.view.EditCatatanScreen
+import com.example.memo.view.EntryCatatanScreen
 import com.example.memo.view.HomeScreen
 import com.example.memo.view.LoginScreen
 import com.example.memo.view.RegisterScreen
@@ -80,8 +88,44 @@ fun HostNavigasi(
         }
         composable(DestinasiHome.route) {
             HomeScreen(
-                navigateToItemEntry = { /* Form catatan dikerjakan pada tahap berikutnya (REQ-CAT-1) */ },
+                navigateToItemEntry = {
+                    navController.navigate(DestinasiEntry.route) { launchSingleTop = true }
+                },
+                navigateToItemDetail = {
+                    navController.navigate("${DestinasiDetail.route}/$it") { launchSingleTop = true }
+                },
                 onLogout = onLogout
+            )
+        }
+        composable(DestinasiEntry.route) {
+            EntryCatatanScreen(
+                // popBackStack dengan nama route aman walaupun terpanggil dua kali.
+                navigateBack = { navController.popBackStack(DestinasiEntry.route, inclusive = true) }
+            )
+        }
+        composable(
+            DestinasiDetail.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetail.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailCatatanScreen(
+                navigateToEditItem = {
+                    navController.navigate("${DestinasiEdit.route}/$it") { launchSingleTop = true }
+                },
+                navigateBack = { navController.popBackStack(DestinasiHome.route, inclusive = false) }
+            )
+        }
+        composable(
+            DestinasiEdit.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEdit.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditCatatanScreen(
+                navigateBack = {
+                    navController.popBackStack(DestinasiEdit.routeWithArgs, inclusive = true)
+                }
             )
         }
     }

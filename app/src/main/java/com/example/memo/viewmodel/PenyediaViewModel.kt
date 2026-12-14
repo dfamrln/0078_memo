@@ -1,6 +1,7 @@
 package com.example.memo.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -15,6 +16,30 @@ object PenyediaViewModel {
         initializer { SesiViewModel(aplikasiMemo().container.repositoryAuth) }
         initializer { LoginViewModel(aplikasiMemo().container.repositoryAuth) }
         initializer { RegisterViewModel(aplikasiMemo().container.repositoryAuth) }
-        initializer { HomeViewModel(aplikasiMemo().container.repositoryCatatan) }
+        initializer {
+            HomeViewModel(
+                aplikasiMemo().container.repositoryCatatan,
+                aplikasiMemo().container.repositoryLabel
+            )
+        }
+        initializer {
+            EntryViewModel(
+                aplikasiMemo().container.repositoryCatatan,
+                aplikasiMemo().container.repositoryLabel
+            )
+        }
+        initializer {
+            DetailViewModel(
+                this.createSavedStateHandle(),
+                aplikasiMemo().container.repositoryCatatan
+            )
+        }
+        initializer {
+            EditViewModel(
+                this.createSavedStateHandle(),
+                aplikasiMemo().container.repositoryCatatan,
+                aplikasiMemo().container.repositoryLabel
+            )
+        }
     }
 }

@@ -1,5 +1,7 @@
 package com.example.memo.view
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -28,6 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.memo.modeldata.DataCatatan
+import com.example.memo.modeldata.DataLabel
+import com.example.memo.modeldata.StatusCatatan
 import com.example.memo.route.DestinasiHome
 import com.example.memo.viewmodel.HomeViewModel
 import com.example.memo.viewmodel.PenyediaViewModel
@@ -59,12 +65,16 @@ import com.example.memo.viewmodel.StatusUiCatatan
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
+    navigateToItemDetail: (Int) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val listCatatan by viewModel.listCatatan.collectAsStateWithLifecycle()
     val kataKunci by viewModel.kataKunci.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val filterLabel by viewModel.filterLabel.collectAsStateWithLifecycle()
+    val daftarLabel by viewModel.daftarLabel.collectAsStateWithLifecycle()
 
     // Muat ulang setiap kali halaman tampil, agar sinkron setelah tambah/edit/hapus.
     LaunchedEffect(Unit) { viewModel.loadCatatan() }
@@ -81,8 +91,10 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = navigateToItemEntry) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Catatan")
+            if (status == StatusCatatan.AKTIF) {
+                FloatingActionButton(onClick = navigateToItemEntry) {
+                    Icon(Icons.Default.Add, contentDescription = "Tambah Catatan")
+                }
             }
         }
     ) { innerPadding ->
@@ -107,14 +119,70 @@ fun HomeScreen(
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 12.dp)
+                    .padding(bottom = 8.dp)
+            )
+
+            FilterCatatan(
+                status = status,
+                filterLabel = filterLabel,
+                daftarLabel = daftarLabel,
+                onStatusChange = viewModel::updateStatus,
+                onLabelChange = viewModel::updateFilterLabel
             )
 
             HomeBody(
                 statusUi = listCatatan,
                 kataKunci = kataKunci,
-                retryAction = viewModel::loadCatatan
+                status = status,
+                retryAction = viewModel::loadCatatan,
+                onItemClick = navigateToItemDetail
             )
+        }
+    }
+}
+
+/** Pilihan Aktif / Arsip / Sampah (REQ-CAT-6, REQ-CAT-7) dan filter label (REQ-CAT-8). */
+@Composable
+fun FilterCatatan(
+    status: String,
+    filterLabel: Int?,
+    daftarLabel: List<DataLabel>,
+    onStatusChange: (String) -> Unit,
+    onLabelChange: (Int?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.padding(bottom = 8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                StatusCatatan.AKTIF to "Catatan",
+                StatusCatatan.ARSIP to "Arsip",
+                StatusCatatan.SAMPAH to "Sampah"
+            ).forEach { (nilai, teks) ->
+                FilterChip(
+                    selected = status == nilai,
+                    onClick = { onStatusChange(nilai) },
+                    label = { Text(teks) }
+                )
+            }
+        }
+        if (daftarLabel.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState())
+            ) {
+                FilterChip(
+                    selected = filterLabel == null,
+                    onClick = { onLabelChange(null) },
+                    label = { Text("Semua label") }
+                )
+                daftarLabel.forEach { label ->
+                    FilterChip(
+                        selected = filterLabel == label.id,
+                        onClick = { onLabelChange(if (filterLabel == label.id) null else label.id) },
+                        label = { Text(label.nama) }
+                    )
+                }
+            }
         }
     }
 }
@@ -123,7 +191,9 @@ fun HomeScreen(
 fun HomeBody(
     statusUi: StatusUiCatatan,
     kataKunci: String,
+    status: String,
     retryAction: () -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (statusUi) {
@@ -133,12 +203,16 @@ fun HomeBody(
             if (statusUi.catatan.isEmpty()) {
                 // REQ-CAT-9: keadaan kosong
                 PesanTengah(
-                    teks = if (kataKunci.isBlank()) "Belum ada catatan.\nTekan + untuk membuat catatan pertama."
-                    else "Tidak ada catatan yang cocok dengan \"$kataKunci\".",
+                    teks = when {
+                        kataKunci.isNotBlank() -> "Tidak ada catatan yang cocok dengan \"$kataKunci\"."
+                        status == StatusCatatan.ARSIP -> "Arsip kosong."
+                        status == StatusCatatan.SAMPAH -> "Sampah kosong."
+                        else -> "Belum ada catatan.\nTekan + untuk membuat catatan pertama."
+                    },
                     modifier = modifier
                 )
             } else {
-                DaftarCatatan(statusUi.catatan, modifier)
+                DaftarCatatan(statusUi.catatan, onItemClick, modifier)
             }
     }
 }
@@ -180,21 +254,21 @@ private fun PesanTengah(teks: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DaftarCatatan(daftar: List<DataCatatan>, modifier: Modifier = Modifier) {
+private fun DaftarCatatan(
+    daftar: List<DataCatatan>,
+    onItemClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     // Urutan dari server: tersemat di atas, lalu yang terbaru diubah (REQ-CAT-3)
     LazyColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 80.dp)
     ) {
-        items(daftar, key = { it.id }) { catatan -> ItemCatatan(catatan) }
+        items(daftar, key = { it.id }) { catatan ->
+            ItemCatatan(catatan, modifier = Modifier.clickable { onItemClick(catatan.id) })
+        }
     }
-}
-
-private fun parseWarna(hex: String?, cadangan: Color): Color = try {
-    Color(android.graphics.Color.parseColor(hex))
-} catch (e: Exception) {
-    cadangan
 }
 
 /** REQ-CAT-3: judul, cuplikan, warna, label, serta ikon pin, pengingat, gembok, dan lampiran. */
