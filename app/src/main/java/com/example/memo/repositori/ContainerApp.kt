@@ -17,6 +17,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 interface AppContainer {
     val repositoryAuth: RepositoryAuth
     val repositoryCatatan: RepositoryCatatan
+    val repositoryLabel: RepositoryLabel
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -68,6 +69,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val repositoryCatatan: RepositoryCatatan by lazy {
         JaringanRepositoryCatatan(serviceApiMemo)
+    }
+
+    override val repositoryLabel: RepositoryLabel by lazy {
+        JaringanRepositoryLabel(serviceApiMemo)
     }
 }
 
