@@ -40,19 +40,21 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 
 ```
 app/src/main/java/com/example/memo/
-├── MainActivity.kt              # NavHost (Navigation Compose)
-├── MemoApplication.kt
-├── di/AppContainer.kt           # penyedia Retrofit, DataStore, repository
-├── data/
-│   ├── local/TokenManager.kt    # simpan token di DataStore (bukan Room)
-│   ├── remote/                  # ApiService, DTO, interceptor, refresh token otomatis
-│   └── repository/              # AuthRepository, CatatanRepository
-├── navigation/Screen.kt
-├── screen/                      # UI Compose + ViewModel per fitur
+├── MainActivity.kt          # memanggil MemoApp()
+├── PetaNavigasi.kt          # NavHost (Navigation Compose) + perpindahan saat login/logout
+├── apiservice/              # ServiceApiMemo (Retrofit), AuthInterceptor, TokenAuthenticator
+├── local/                   # TokenManager (DataStore, bukan Room)
+├── modeldata/               # DataAuth, DataCatatan, DataLabel, ResponseApi
+├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, PesanError
+├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome
+├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, MemoTopAppBar
+├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, PenyediaViewModel
 └── ui/theme/
-database/schema.sql              # skema PostgreSQL (Supabase)
-docs/                            # SRS v1.2 dan kode PlantUML diagram
+database/schema.sql          # skema PostgreSQL (Supabase)
+docs/                        # SRS v1.2 dan kode PlantUML diagram
 ```
+
+Arsitektur MVVM sesuai SRS: **View (Compose) → ViewModel (StateFlow) → Repository → REST API**.
 
 ---
 
@@ -74,5 +76,6 @@ docs/                            # SRS v1.2 dan kode PlantUML diagram
 * **Lapisan data (MVVM):** `ApiService`, DTO, `TokenManager` (DataStore), interceptor `Authorization: Bearer`, dan refresh token otomatis saat access token kedaluwarsa (REQ-AUTH-6, REQ-AUTH-7).
 * **Autentikasi terhubung ke API:** `AuthViewModel` untuk login, register (validasi dan pesan error per isian dari server), logout, dan pengecekan sesi saat aplikasi dibuka (REQ-AUTH-1 s.d. 9, REQ-OTO-2).
 * **Daftar catatan dari API:** `CatatanViewModel` dengan pencarian ke server, catatan tersemat di atas, warna, label, ikon pin/gembok/pengingat/lampiran, keadaan kosong, serta pesan error dan tombol coba lagi (REQ-CAT-3, REQ-CAT-8, REQ-CAT-9, REQ-LOCK-4).
+* **Penataan ulang struktur folder:** mengikuti pola praktikum (apiservice, local, modeldata, repositori, route, view, viewmodel, `PetaNavigasi`, `PenyediaViewModel`, `SesiViewModel`) tanpa mengubah fitur.
 * **Backend (`0078_API_memo`):** endpoint autentikasi, CRUDS catatan, dan CRUDS label selesai dan sudah diuji.
 
