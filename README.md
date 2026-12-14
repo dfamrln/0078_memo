@@ -26,8 +26,8 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 | :--- | :--- | :--- | :--- |
 | 3.1 | **Autentikasi** | Register, login, JWT (access & refresh token), logout, sesi tersimpan | Selesai (API & Android) |
 | 3.2 | **Otorisasi** | Satu peran User, akses berdasarkan login dan kepemilikan data | Selesai (API), navigasi terlindungi (Android) |
-| 3.3 | **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | API selesai; Android: daftar & pencarian selesai, form/detail sedang dikerjakan |
-| 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | API selesai; Android belum |
+| 3.3 | **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | Selesai (API & Android), kecuali kunci dan lampiran yang menyusul di fitur 3.8 dan 3.9 |
+| 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | API selesai; Android: pilih label di form dan filter label di Home, halaman kelola label belum |
 | 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Belum |
 | 3.6 | **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
 | 3.7 | **Manajemen Template Catatan** | CRUDS template & pakai saat membuat catatan | Belum |
@@ -45,10 +45,10 @@ app/src/main/java/com/example/memo/
 ├── apiservice/              # ServiceApiMemo (Retrofit), AuthInterceptor, TokenAuthenticator
 ├── local/                   # TokenManager (DataStore, bukan Room)
 ├── modeldata/               # DataAuth, DataCatatan, DataLabel, ResponseApi
-├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, PesanError
-├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome
-├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, MemoTopAppBar
-├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, PenyediaViewModel
+├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, RepositoryLabel, PesanError
+├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit
+├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, MemoTopAppBar, FormatData
+├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, PenyediaViewModel
 └── ui/theme/
 database/schema.sql          # skema PostgreSQL (Supabase)
 docs/                        # SRS v1.2 dan kode PlantUML diagram
@@ -76,6 +76,7 @@ Arsitektur MVVM sesuai SRS: **View (Compose) → ViewModel (StateFlow) → Repos
 * **Lapisan data (MVVM):** `ApiService`, DTO, `TokenManager` (DataStore), interceptor `Authorization: Bearer`, dan refresh token otomatis saat access token kedaluwarsa (REQ-AUTH-6, REQ-AUTH-7).
 * **Autentikasi terhubung ke API:** `AuthViewModel` untuk login, register (validasi dan pesan error per isian dari server), logout, dan pengecekan sesi saat aplikasi dibuka (REQ-AUTH-1 s.d. 9, REQ-OTO-2).
 * **Daftar catatan dari API:** `CatatanViewModel` dengan pencarian ke server, catatan tersemat di atas, warna, label, ikon pin/gembok/pengingat/lampiran, keadaan kosong, serta pesan error dan tombol coba lagi (REQ-CAT-3, REQ-CAT-8, REQ-CAT-9, REQ-LOCK-4).
+* **Form, detail, dan status catatan:** halaman tambah dan ubah catatan (judul, isi, tipe teks/checklist, pilihan warna tetap, label, item checklist awal) dengan validasi di bawah isian; halaman detail (isi, checklist, label, pengingat, waktu dibuat/diubah); aksi sematkan, arsipkan, pindah ke Sampah, pulihkan, dan hapus permanen dengan dialog konfirmasi; pilihan Catatan/Arsip/Sampah dan filter label di Home (REQ-CAT-1 s.d. 9).
 * **Penataan ulang struktur folder:** mengikuti pola praktikum (apiservice, local, modeldata, repositori, route, view, viewmodel, `PetaNavigasi`, `PenyediaViewModel`, `SesiViewModel`) tanpa mengubah fitur.
 * **Backend (`0078_API_memo`):** endpoint autentikasi, CRUDS catatan, dan CRUDS label selesai dan sudah diuji.
 
