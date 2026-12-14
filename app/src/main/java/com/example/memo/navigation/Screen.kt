@@ -1,6 +1,7 @@
 package com.example.memo.navigation
 
 sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
     object Login : Screen("login")
     object Register : Screen("register")
     object CatatanList : Screen("catatan_list")
@@ -16,4 +17,4 @@ sealed class Screen(val route: String) {
     object Pengingat : Screen("pengingat")
     object Keamanan : Screen("keamanan")
     object Profil : Screen("profil")
-}
+}

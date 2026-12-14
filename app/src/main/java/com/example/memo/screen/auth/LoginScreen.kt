@@ -11,16 +11,26 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun LoginScreen(
+    viewModel: AuthViewModel,
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
+    val state by viewModel.loginState.collectAsStateWithLifecycle()
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val errorMessage = state.errorMessage
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) {
+            viewModel.resetLoginState()
+            onLoginSuccess()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -46,7 +56,7 @@ fun LoginScreen(
             value = email,
             onValueChange = {
                 email = it
-                errorMessage = null
+                viewModel.clearLoginError()
             },
             label = { Text("Email") },
             singleLine = true,
@@ -60,7 +70,7 @@ fun LoginScreen(
             value = password,
             onValueChange = {
                 password = it
-                errorMessage = null
+                viewModel.clearLoginError()
             },
             label = { Text("Password") },
             singleLine = true,
@@ -76,7 +86,7 @@ fun LoginScreen(
 
         if (errorMessage != null) {
             Text(
-                text = errorMessage!!,
+                text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier
@@ -88,18 +98,21 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = {
-                if (email.isBlank() || password.isBlank()) {
-                    errorMessage = "Email dan password wajib diisi"
-                } else {
-                    onLoginSuccess()
-                }
-            },
+            onClick = { viewModel.login(email, password) },
+            enabled = !state.isLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
         ) {
-            Text("Masuk")
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text("Masuk")
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -108,4 +121,4 @@ fun LoginScreen(
             Text("Belum punya akun? Daftar di sini")
         }
     }
-}
+}
