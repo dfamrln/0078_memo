@@ -1,11 +1,18 @@
 package com.example.memo.apiservice
 
+import com.example.memo.local.SesiBuka
 import com.example.memo.local.TokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
 
-/** Menambahkan header "Authorization: Bearer <access token>" jika sudah login (REQ-AUTH-6). */
-class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
+/**
+ * Menambahkan header "Authorization: Bearer <access token>" jika sudah login (REQ-AUTH-6),
+ * dan "X-Unlock-Token" jika PIN sudah diverifikasi untuk membuka catatan terkunci (REQ-LOCK-7).
+ */
+class AuthInterceptor(
+    private val tokenManager: TokenManager,
+    private val sesiBuka: SesiBuka? = null
+) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -13,9 +20,9 @@ class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
         if (token.isNullOrBlank() || isPublik(request.url.encodedPath)) {
             return chain.proceed(request)
         }
-        return chain.proceed(
-            request.newBuilder().header("Authorization", "Bearer $token").build()
-        )
+        val builder = request.newBuilder().header("Authorization", "Bearer $token")
+        sesiBuka?.unlockToken?.let { builder.header("X-Unlock-Token", it) }
+        return chain.proceed(builder.build())
     }
 
     companion object {

@@ -7,6 +7,7 @@ import com.example.memo.apiservice.AuthInterceptor
 import com.example.memo.apiservice.ServiceApiMemo
 import com.example.memo.apiservice.ServiceApiRefresh
 import com.example.memo.apiservice.TokenAuthenticator
+import com.example.memo.local.SesiBuka
 import com.example.memo.local.TokenManager
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -18,6 +19,7 @@ interface AppContainer {
     val repositoryAuth: RepositoryAuth
     val repositoryCatatan: RepositoryCatatan
     val repositoryLabel: RepositoryLabel
+    val repositoryPin: RepositoryPin
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -28,6 +30,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val baseUrl = "http://192.168.100.2:3000/"
 
     private val tokenManager = TokenManager(context.applicationContext)
+
+    // Token buka catatan terkunci, hanya di memori (REQ-LOCK-7, REQ-LOCK-8)
+    private val sesiBuka = SesiBuka()
 
     private val logging = HttpLoggingInterceptor().apply {
         // Body berisi password dan token, jadi hanya dicatat pada build debug.
@@ -49,7 +54,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
         .create(ServiceApiRefresh::class.java)
 
     private val okHttpClient: OkHttpClient = clientDasar()
-        .addInterceptor(AuthInterceptor(tokenManager))
+        .addInterceptor(AuthInterceptor(tokenManager, sesiBuka))
         .authenticator(TokenAuthenticator(tokenManager, serviceApiRefresh))
         .build()
 
@@ -73,6 +78,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val repositoryLabel: RepositoryLabel by lazy {
         JaringanRepositoryLabel(serviceApiMemo)
+    }
+
+    override val repositoryPin: RepositoryPin by lazy {
+        JaringanRepositoryPin(serviceApiMemo, sesiBuka)
     }
 }
 

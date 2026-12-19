@@ -11,9 +11,14 @@ import com.example.memo.modeldata.RequestLabel
 import com.example.memo.modeldata.RequestStatus
 import com.example.memo.modeldata.DataLabel
 import com.example.memo.modeldata.DataLogin
+import com.example.memo.modeldata.DataStatusPin
+import com.example.memo.modeldata.DataUnlock
 import com.example.memo.modeldata.DataRefresh
 import com.example.memo.modeldata.DataUser
 import com.example.memo.modeldata.RequestLogin
+import com.example.memo.modeldata.RequestPin
+import com.example.memo.modeldata.RequestResetPin
+import com.example.memo.modeldata.RequestVerifikasiPin
 import com.example.memo.modeldata.RequestRefresh
 import com.example.memo.modeldata.RequestRegister
 import com.example.memo.modeldata.ResponseData
@@ -96,6 +101,17 @@ interface ServiceApiMemo {
 
     @DELETE("api/checklist/{id}")
     suspend fun hapusItemChecklist(@Path("id") id: Int): ResponseData<JsonElement>
+
+    // ===== PIN kunci catatan (REQ-LOCK) =====
+
+    @POST("api/pin")
+    suspend fun simpanPin(@Body requestPin: RequestPin): ResponseData<DataStatusPin>
+
+    @POST("api/pin/verify")
+    suspend fun verifikasiPin(@Body requestVerifikasiPin: RequestVerifikasiPin): ResponseData<DataUnlock>
+
+    @POST("api/pin/reset")
+    suspend fun resetPin(@Body requestResetPin: RequestResetPin): ResponseData<DataStatusPin>
 
     @GET("api/label")
     suspend fun getLabel(@Query("search") search: String? = null): ResponseData<List<DataLabel>>
