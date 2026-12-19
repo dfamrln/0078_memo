@@ -31,7 +31,7 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 | 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Selesai (API & Android) |
 | 3.6 | **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
 | 3.7 | **Manajemen Template Catatan** | CRUDS template & pakai saat membuat catatan | Belum |
-| 3.8 | **Kunci Catatan (PIN)** | PIN, kunci otomatis, `FLAG_SECURE`, reset PIN | Sebagian (isi catatan terkunci disembunyikan di API) |
+| 3.8 | **Kunci Catatan (PIN)** | PIN, kunci otomatis, `FLAG_SECURE`, reset PIN | Selesai (API & Android); notifikasi dan ekspor catatan terkunci mengikuti fitur 3.6 dan 3.9 |
 | 3.9 | **Penyimpanan File Lokal** | Lampiran foto (maks. 5 MB), ekspor & impor `.txt`/`.md` | Belum |
 
 ---
@@ -43,12 +43,12 @@ app/src/main/java/com/example/memo/
 ├── MainActivity.kt          # memanggil MemoApp()
 ├── PetaNavigasi.kt          # NavHost (Navigation Compose) + perpindahan saat login/logout
 ├── apiservice/              # ServiceApiMemo (Retrofit), AuthInterceptor, TokenAuthenticator
-├── local/                   # TokenManager (DataStore, bukan Room)
+├── local/                   # TokenManager (DataStore, bukan Room), SesiBuka (token buka catatan, hanya di memori)
 ├── modeldata/               # DataAuth, DataCatatan, DataLabel, ResponseApi
-├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, RepositoryLabel, PesanError
-├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit, DestinasiLabel
-├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, HalamanLabel, BagianChecklist, MemoTopAppBar, FormatData
-├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, LabelViewModel, PenyediaViewModel
+├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, RepositoryLabel, RepositoryPin, PesanError
+├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit, DestinasiLabel, DestinasiKeamanan
+├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, HalamanLabel, HalamanKeamanan, BagianChecklist, DialogPin, LayarAman, MemoTopAppBar, FormatData
+├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, LabelViewModel, KeamananViewModel, PenyediaViewModel
 └── ui/theme/
 database/schema.sql          # skema PostgreSQL (Supabase)
 docs/                        # SRS v1.2 dan kode PlantUML diagram
@@ -85,3 +85,4 @@ Arsitektur MVVM sesuai SRS: **View (Compose) → ViewModel (StateFlow) → Repos
 * **Perbaikan build dan konfigurasi:** salah ketik warna di `Color.kt`, `navigation-compose` dipindah ke version catalog, BOM Compose ganda dihapus, alamat API dipindah dari Gradle ke `ContainerApp.kt`.
 * **Halaman Kelola Label:** daftar label beserta jumlah catatan, pencarian label, tambah dan ubah label (nama dan pilihan warna tetap) dengan validasi di bawah isian, hapus label dengan dialog konfirmasi, serta mengetuk label untuk menampilkan catatan berlabel tersebut di Home (REQ-LBL-1 s.d. 7).
 * **Item checklist di halaman detail:** centang item (tampil tercoret dan langsung tersimpan), tambah item di bagian bawah, ubah teks, pindahkan urutan ke atas/bawah, hapus dengan konfirmasi, cari item, serta ringkasan "x dari y selesai" di detail dan daftar catatan (REQ-CHK-1 s.d. 6).
+* **Kunci catatan dengan PIN:** halaman Pengaturan Keamanan untuk membuat PIN (4–6 digit, konfirmasi dua kali), mengubah PIN dengan PIN lama, dan reset PIN dengan password akun; kunci catatan dari menu detail atau saat membuat catatan; dialog PIN saat membuka catatan terkunci dengan verifikasi di server; buka kunci permanen dengan PIN; kunci kembali otomatis saat aplikasi ke background, layar mati, atau logout; `FLAG_SECURE` pada halaman yang menampilkan isi catatan terkunci (REQ-LOCK-1 s.d. 10).
