@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,12 +23,14 @@ import com.example.memo.route.DestinasiDetail
 import com.example.memo.route.DestinasiEdit
 import com.example.memo.route.DestinasiEntry
 import com.example.memo.route.DestinasiHome
+import com.example.memo.route.DestinasiLabel
 import com.example.memo.route.DestinasiLogin
 import com.example.memo.route.DestinasiRegister
 import com.example.memo.view.DetailCatatanScreen
 import com.example.memo.view.EditCatatanScreen
 import com.example.memo.view.EntryCatatanScreen
 import com.example.memo.view.HomeScreen
+import com.example.memo.view.LabelScreen
 import com.example.memo.view.LoginScreen
 import com.example.memo.view.RegisterScreen
 import com.example.memo.viewmodel.PenyediaViewModel
@@ -86,7 +89,11 @@ fun HostNavigasi(
                 navigateBack = { navController.popBackStack(DestinasiLogin.route, inclusive = false) }
             )
         }
-        composable(DestinasiHome.route) {
+        composable(DestinasiHome.route) { backStackEntry ->
+            // Id label yang dikirim balik oleh halaman Label (REQ-LBL-7)
+            val labelTerpilih by backStackEntry.savedStateHandle
+                .getStateFlow<Int?>(DestinasiLabel.hasilFilterLabel, null)
+                .collectAsState()
             HomeScreen(
                 navigateToItemEntry = {
                     navController.navigate(DestinasiEntry.route) { launchSingleTop = true }
@@ -94,7 +101,24 @@ fun HostNavigasi(
                 navigateToItemDetail = {
                     navController.navigate("${DestinasiDetail.route}/$it") { launchSingleTop = true }
                 },
-                onLogout = onLogout
+                navigateToLabel = {
+                    navController.navigate(DestinasiLabel.route) { launchSingleTop = true }
+                },
+                onLogout = onLogout,
+                labelDariHalamanLabel = labelTerpilih,
+                onLabelDariHalamanLabelDipakai = {
+                    backStackEntry.savedStateHandle[DestinasiLabel.hasilFilterLabel] = null
+                }
+            )
+        }
+        composable(DestinasiLabel.route) {
+            LabelScreen(
+                navigateBack = { navController.popBackStack(DestinasiLabel.route, inclusive = true) },
+                onLabelDipilih = { idLabel ->
+                    navController.previousBackStackEntry?.savedStateHandle
+                        ?.set(DestinasiLabel.hasilFilterLabel, idLabel)
+                    navController.popBackStack(DestinasiLabel.route, inclusive = true)
+                }
             )
         }
         composable(DestinasiEntry.route) {

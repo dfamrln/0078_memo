@@ -66,8 +66,12 @@ import com.example.memo.viewmodel.StatusUiCatatan
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
     navigateToItemDetail: (Int) -> Unit,
+    navigateToLabel: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Id label yang diketuk di halaman Label; dipakai sekali sebagai filter (REQ-LBL-7). */
+    labelDariHalamanLabel: Int? = null,
+    onLabelDariHalamanLabelDipakai: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val listCatatan by viewModel.listCatatan.collectAsStateWithLifecycle()
@@ -77,7 +81,15 @@ fun HomeScreen(
     val daftarLabel by viewModel.daftarLabel.collectAsStateWithLifecycle()
 
     // Muat ulang setiap kali halaman tampil, agar sinkron setelah tambah/edit/hapus.
-    LaunchedEffect(Unit) { viewModel.loadCatatan() }
+    // Jika kembali dari halaman Label dengan label terpilih, langsung pakai sebagai filter.
+    LaunchedEffect(labelDariHalamanLabel) {
+        if (labelDariHalamanLabel != null) {
+            viewModel.tampilkanLabel(labelDariHalamanLabel)
+            onLabelDariHalamanLabelDipakai()
+        } else {
+            viewModel.loadCatatan()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -86,6 +98,7 @@ fun HomeScreen(
                 title = stringResource(DestinasiHome.titleRes),
                 canNavigateBack = false,
                 actions = {
+                    TextButton(onClick = navigateToLabel) { Text("Label") }
                     TextButton(onClick = onLogout) { Text("Keluar") }
                 }
             )

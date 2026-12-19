@@ -213,6 +213,7 @@ fun FormInputCatatan(
 
         Text("Warna", style = MaterialTheme.typography.labelLarge)
         PilihanWarna(
+            pilihan = WarnaCatatan.PILIHAN,
             terpilih = detailForm.warna,
             enabled = enabled,
             onPilih = { onValueChange(detailForm.copy(warna = it)) }
@@ -278,12 +279,17 @@ private fun InputItemChecklist(
     }
 }
 
-/** REQ-CAT-1: pilihan warna tetap. */
+/** Pilihan warna tetap; dipakai form catatan (REQ-CAT-1) dan form label (REQ-LBL-1). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PilihanWarna(terpilih: String, enabled: Boolean, onPilih: (String) -> Unit) {
+fun PilihanWarna(
+    pilihan: List<String>,
+    terpilih: String,
+    enabled: Boolean,
+    onPilih: (String) -> Unit
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WarnaCatatan.PILIHAN.forEach { hex ->
+        pilihan.forEach { hex ->
             val dipilih = hex.equals(terpilih, ignoreCase = true)
             Box(
                 contentAlignment = Alignment.Center,

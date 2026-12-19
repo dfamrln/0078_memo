@@ -22,6 +22,7 @@ object PenyediaViewModel {
                 aplikasiMemo().container.repositoryLabel
             )
         }
+        initializer { LabelViewModel(aplikasiMemo().container.repositoryLabel) }
         initializer {
             EntryViewModel(
                 aplikasiMemo().container.repositoryCatatan,

@@ -66,6 +66,13 @@ class HomeViewModel(
         loadCatatan()
     }
 
+    /** Dari halaman Label: tampilkan catatan aktif yang memiliki label ini (REQ-LBL-7). */
+    fun tampilkanLabel(labelId: Int) {
+        _status.value = StatusCatatan.AKTIF
+        _filterLabel.value = labelId
+        loadCatatan()
+    }
+
     fun updateFilterLabel(labelId: Int?) {
         _filterLabel.value = labelId
         loadCatatan()
