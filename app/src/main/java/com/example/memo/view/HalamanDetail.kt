@@ -75,6 +75,7 @@ fun DetailCatatanScreen(
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
     val selesai by viewModel.selesai.collectAsStateWithLifecycle()
     val sedangProses by viewModel.sedangProses.collectAsStateWithLifecycle()
+    val checklist by viewModel.checklist.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var konfirmasiHapus by rememberSaveable { mutableStateOf(false) }
     var menuTerbuka by remember { mutableStateOf(false) }
@@ -140,7 +141,19 @@ fun DetailCatatanScreen(
                 onPulihkan = { viewModel.ubahStatus(AksiCatatan.PULIHKAN) },
                 onHapusPermanen = { konfirmasiHapus = true },
                 sedangProses = sedangProses,
-                modifier = modif
+                modifier = modif,
+                bagianChecklist = {
+                    BagianChecklist(
+                        state = checklist,
+                        onKataKunciChange = viewModel::updateKataKunciItem,
+                        onTeksBaruChange = viewModel::updateTeksBaru,
+                        onTambah = viewModel::tambahItem,
+                        onCentang = viewModel::centangItem,
+                        onUbahTeks = viewModel::ubahTeksItem,
+                        onHapus = viewModel::hapusItem,
+                        onPindah = viewModel::pindahItem
+                    )
+                }
             )
         }
     }
@@ -193,7 +206,9 @@ private fun BodyDetailCatatan(
     onPulihkan: () -> Unit,
     onHapusPermanen: () -> Unit,
     sedangProses: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Bagian kelola item checklist untuk catatan checklist yang aktif (REQ-CHK). */
+    bagianChecklist: @Composable () -> Unit = {}
 ) {
     val warnaTeks = Color(0xFF1C1B1F)
     Column(
@@ -251,7 +266,8 @@ private fun BodyDetailCatatan(
                     if (!catatan.isi.isNullOrBlank()) {
                         Text(catatan.isi, style = MaterialTheme.typography.bodyLarge)
                     }
-                    if (catatan.tipe == TipeCatatan.CHECKLIST) {
+                    // Di Sampah, item hanya ditampilkan (tidak bisa diubah)
+                    if (catatan.tipe == TipeCatatan.CHECKLIST && catatan.diSampah) {
                         val items = catatan.checklist.orEmpty()
                         val selesai = items.count { it.isChecked }
                         Text(
@@ -276,6 +292,10 @@ private fun BodyDetailCatatan(
                     }
                 }
             }
+        }
+
+        if (catatan.tipe == TipeCatatan.CHECKLIST && !catatan.diSampah && !catatan.terkunci) {
+            bagianChecklist()
         }
 
         val daftarLabel = catatan.label.orEmpty()

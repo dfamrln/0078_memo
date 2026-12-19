@@ -323,7 +323,9 @@ fun ItemCatatan(catatan: DataCatatan, modifier: Modifier = Modifier) {
             // REQ-LOCK-4: catatan terkunci hanya menampilkan judul dan ikon gembok
             val cuplikan = when {
                 catatan.isLocked -> "Catatan terkunci. Masukkan PIN untuk membuka."
-                catatan.tipe == "checklist" -> "Checklist"
+                // REQ-CHK-3: ringkasan jumlah item selesai
+                catatan.tipe == "checklist" ->
+                    "Checklist · ${catatan.itemSelesai ?: 0} dari ${catatan.jumlahItem ?: 0} selesai"
                 else -> catatan.cuplikan.orEmpty()
             }
             if (cuplikan.isNotBlank()) {
