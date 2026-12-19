@@ -4,6 +4,7 @@ import com.example.memo.modeldata.DataCatatan
 import com.example.memo.modeldata.DataId
 import com.example.memo.modeldata.DetailCatatan
 import com.example.memo.modeldata.RequestCatatan
+import com.example.memo.modeldata.RequestLabel
 import com.example.memo.modeldata.RequestStatus
 import com.example.memo.modeldata.DataLabel
 import com.example.memo.modeldata.DataLogin
@@ -72,6 +73,18 @@ interface ServiceApiMemo {
 
     @GET("api/label")
     suspend fun getLabel(@Query("search") search: String? = null): ResponseData<List<DataLabel>>
+
+    @POST("api/label")
+    suspend fun postLabel(@Body requestLabel: RequestLabel): ResponseData<DataLabel>
+
+    @PUT("api/label/{id}")
+    suspend fun editSatuLabel(
+        @Path("id") id: Int,
+        @Body requestLabel: RequestLabel
+    ): ResponseData<DataLabel>
+
+    @DELETE("api/label/{id}")
+    suspend fun hapusSatuLabel(@Path("id") id: Int): ResponseData<JsonElement>
 }
 
 /** Khusus refresh token. Dipanggil sinkron oleh TokenAuthenticator tanpa interceptor token. */
