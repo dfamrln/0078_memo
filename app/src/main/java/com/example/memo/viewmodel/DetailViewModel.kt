@@ -294,6 +294,11 @@ class DetailViewModel(
                     AksiCatatan.BUKA_KUNCI -> "Kunci catatan dibuka permanen"
                     else -> "Status catatan diperbarui"
                 }
+                if (aksi == AksiCatatan.KUNCI) {
+                    // Langsung tertutup setelah dikunci; dialog PIN tidak dibuka otomatis
+                    dialogPinSudahDitawarkan = true
+                    repositoryPin.kunciSemua()
+                }
                 if (aksi == AksiCatatan.SAMPAH) _selesai.value = true else loadCatatan()
             } catch (e: CancellationException) {
                 throw e
@@ -355,7 +360,7 @@ class DetailViewModel(
         _dialogPin.value = state.copy(sedangProses = true, error = null)
         viewModelScope.launch {
             try {
-                repositoryPin.verifikasiPin(state.pin)
+                repositoryPin.verifikasiPin(state.pin, idCatatan)
                 _dialogPin.value = null
                 when (state.tujuan) {
                     TujuanPin.Buka -> loadCatatan()
@@ -368,6 +373,15 @@ class DetailViewModel(
                 _dialogPin.update { it?.copy(sedangProses = false, pin = "", error = info.errorField["pin"] ?: info.pesan) }
             }
         }
+    }
+
+    /**
+     * REQ-LOCK-5: token buka dibuang saat halaman detail ditutup, sehingga membuka
+     * catatan terkunci dari daftar selalu meminta PIN lagi.
+     */
+    override fun onCleared() {
+        repositoryPin.kunciSemua()
+        super.onCleared()
     }
 
     fun pesanDitampilkan() {

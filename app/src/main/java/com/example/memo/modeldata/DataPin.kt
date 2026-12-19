@@ -10,7 +10,11 @@ data class RequestPin(
     @SerializedName("pin_lama") val pinLama: String? = null
 )
 
-data class RequestVerifikasiPin(val pin: String)
+/** Token buka yang dihasilkan hanya berlaku untuk catatan ini (REQ-LOCK-5, REQ-LOCK-7). */
+data class RequestVerifikasiPin(
+    val pin: String,
+    @SerializedName("catatan_id") val catatanId: Int
+)
 
 data class RequestResetPin(val password: String)
 

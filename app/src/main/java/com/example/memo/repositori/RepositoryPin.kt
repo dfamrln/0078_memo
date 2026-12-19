@@ -13,7 +13,7 @@ interface RepositoryPin {
     suspend fun punyaPin(): Boolean
     suspend fun buatPin(pin: String): String
     suspend fun ubahPin(pinLama: String, pinBaru: String): String
-    suspend fun verifikasiPin(pin: String)
+    suspend fun verifikasiPin(pin: String, idCatatan: Int)
     suspend fun resetPin(password: String): String
     fun kunciSemua()
 }
@@ -35,9 +35,9 @@ class JaringanRepositoryPin(
     override suspend fun ubahPin(pinLama: String, pinBaru: String): String =
         serviceApiMemo.simpanPin(RequestPin(pin = pinBaru, pinLama = pinLama)).message
 
-    /** REQ-LOCK-7: verifikasi di server; token buka disimpan di memori. PIN salah dijawab 400. */
-    override suspend fun verifikasiPin(pin: String) {
-        val data = checkNotNull(serviceApiMemo.verifikasiPin(RequestVerifikasiPin(pin)).data)
+    /** REQ-LOCK-7: verifikasi di server; token buka (khusus satu catatan) disimpan di memori. PIN salah dijawab 400. */
+    override suspend fun verifikasiPin(pin: String, idCatatan: Int) {
+        val data = checkNotNull(serviceApiMemo.verifikasiPin(RequestVerifikasiPin(pin, idCatatan)).data)
         sesiBuka.simpan(data.unlockToken)
     }
 
