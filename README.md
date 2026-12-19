@@ -28,7 +28,7 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 | 3.2 | **Otorisasi** | Satu peran User, akses berdasarkan login dan kepemilikan data | Selesai (API), navigasi terlindungi (Android) |
 | 3.3 | **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | Selesai (API & Android), kecuali kunci dan lampiran yang menyusul di fitur 3.8 dan 3.9 |
 | 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | Selesai (API & Android) |
-| 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Belum |
+| 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Selesai (API & Android) |
 | 3.6 | **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
 | 3.7 | **Manajemen Template Catatan** | CRUDS template & pakai saat membuat catatan | Belum |
 | 3.8 | **Kunci Catatan (PIN)** | PIN, kunci otomatis, `FLAG_SECURE`, reset PIN | Sebagian (isi catatan terkunci disembunyikan di API) |
@@ -47,7 +47,7 @@ app/src/main/java/com/example/memo/
 ├── modeldata/               # DataAuth, DataCatatan, DataLabel, ResponseApi
 ├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, RepositoryLabel, PesanError
 ├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit, DestinasiLabel
-├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, HalamanLabel, MemoTopAppBar, FormatData
+├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, HalamanLabel, BagianChecklist, MemoTopAppBar, FormatData
 ├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, LabelViewModel, PenyediaViewModel
 └── ui/theme/
 database/schema.sql          # skema PostgreSQL (Supabase)
@@ -84,3 +84,4 @@ Arsitektur MVVM sesuai SRS: **View (Compose) → ViewModel (StateFlow) → Repos
 * **Database dipindah ke Supabase region Singapore:** project baru `memo-singapore` (ap-southeast-1) untuk mengurangi waktu tunggu dibanding region Seoul; skema dijalankan ulang dari `database/schema.sql`.
 * **Perbaikan build dan konfigurasi:** salah ketik warna di `Color.kt`, `navigation-compose` dipindah ke version catalog, BOM Compose ganda dihapus, alamat API dipindah dari Gradle ke `ContainerApp.kt`.
 * **Halaman Kelola Label:** daftar label beserta jumlah catatan, pencarian label, tambah dan ubah label (nama dan pilihan warna tetap) dengan validasi di bawah isian, hapus label dengan dialog konfirmasi, serta mengetuk label untuk menampilkan catatan berlabel tersebut di Home (REQ-LBL-1 s.d. 7).
+* **Item checklist di halaman detail:** centang item (tampil tercoret dan langsung tersimpan), tambah item di bagian bawah, ubah teks, pindahkan urutan ke atas/bawah, hapus dengan konfirmasi, cari item, serta ringkasan "x dari y selesai" di detail dan daftar catatan (REQ-CHK-1 s.d. 6).
