@@ -27,7 +27,7 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 | 3.1 | **Autentikasi** | Register, login, JWT (access & refresh token), logout, sesi tersimpan | Selesai (API & Android) |
 | 3.2 | **Otorisasi** | Satu peran User, akses berdasarkan login dan kepemilikan data | Selesai (API), navigasi terlindungi (Android) |
 | 3.3 | **Manajemen Catatan** | CRUDS catatan teks/checklist, pin, arsip, sampah, cari | Selesai (API & Android), kecuali kunci dan lampiran yang menyusul di fitur 3.8 dan 3.9 |
-| 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | API selesai; Android: pilih label di form dan filter label di Home, halaman kelola label belum |
+| 3.4 | **Manajemen Label** | CRUDS label (*many-to-many*) & filter catatan | Selesai (API & Android) |
 | 3.5 | **Manajemen Item Checklist** | CRUDS item checklist di dalam catatan | Belum |
 | 3.6 | **Manajemen Pengingat** | CRUDS pengingat berwaktu & notifikasi lokal | Belum |
 | 3.7 | **Manajemen Template Catatan** | CRUDS template & pakai saat membuat catatan | Belum |
@@ -46,9 +46,9 @@ app/src/main/java/com/example/memo/
 ├── local/                   # TokenManager (DataStore, bukan Room)
 ├── modeldata/               # DataAuth, DataCatatan, DataLabel, ResponseApi
 ├── repositori/              # ContainerApp (AplikasiMemo), RepositoryAuth, RepositoryCatatan, RepositoryLabel, PesanError
-├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit
-├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, MemoTopAppBar, FormatData
-├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, PenyediaViewModel
+├── route/                   # DestinasiNavigasi, DestinasiLogin, DestinasiRegister, DestinasiHome, DestinasiEntry, DestinasiDetail, DestinasiEdit, DestinasiLabel
+├── view/                    # HalamanLogin, HalamanRegister, HalamanHome, HalamanEntry, HalamanDetail, HalamanEdit, HalamanLabel, MemoTopAppBar, FormatData
+├── viewmodel/               # SesiViewModel, LoginViewModel, RegisterViewModel, HomeViewModel, EntryViewModel, DetailViewModel, EditViewModel, LabelViewModel, PenyediaViewModel
 └── ui/theme/
 database/schema.sql          # skema PostgreSQL (Supabase)
 docs/                        # SRS v1.2 dan kode PlantUML diagram
@@ -80,3 +80,7 @@ Arsitektur MVVM sesuai SRS: **View (Compose) → ViewModel (StateFlow) → Repos
 * **Penataan ulang struktur folder:** mengikuti pola praktikum (apiservice, local, modeldata, repositori, route, view, viewmodel, `PetaNavigasi`, `PenyediaViewModel`, `SesiViewModel`) tanpa mengubah fitur.
 * **Backend (`0078_API_memo`):** endpoint autentikasi, CRUDS catatan, dan CRUDS label selesai dan sudah diuji.
 
+### Minggu 6 (17 Desember 2026 – 23 Desember 2026)
+* **Database dipindah ke Supabase region Singapore:** project baru `memo-singapore` (ap-southeast-1) untuk mengurangi waktu tunggu dibanding region Seoul; skema dijalankan ulang dari `database/schema.sql`.
+* **Perbaikan build dan konfigurasi:** salah ketik warna di `Color.kt`, `navigation-compose` dipindah ke version catalog, BOM Compose ganda dihapus, alamat API dipindah dari Gradle ke `ContainerApp.kt`.
+* **Halaman Kelola Label:** daftar label beserta jumlah catatan, pencarian label, tambah dan ubah label (nama dan pilihan warna tetap) dengan validasi di bawah isian, hapus label dengan dialog konfirmasi, serta mengetuk label untuk menampilkan catatan berlabel tersebut di Home (REQ-LBL-1 s.d. 7).
