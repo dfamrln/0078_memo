@@ -15,7 +15,7 @@ Seluruh fitur mengacu pada dokumen **SRS Memo v1.2** (`docs/SRS_Memo_v1.2.docx`)
 
 1. Jalankan backend dari repo `0078_API_memo` (lihat README di repo tersebut).
 2. Buka project ini di Android Studio, tunggu Gradle sync selesai.
-3. Alamat API diatur di `app/build.gradle.kts` (`BASE_URL`). Bawaan `http://10.0.2.2:3000/` untuk emulator; untuk HP asli ganti dengan IP laptop.
+3. Alamat API diatur di `repositori/ContainerApp.kt` (`baseUrl`). Untuk HP asli isi dengan IP laptop (cek `ipconfig`, HP dan laptop di jaringan/hotspot yang sama); untuk emulator pakai `http://10.0.2.2:3000/`.
 4. Jalankan aplikasi di emulator atau HP (Android 8.0 / API 26 ke atas).
 
 ---

@@ -22,10 +22,10 @@ interface AppContainer {
 
 class DefaultAppContainer(context: Context) : AppContainer {
 
-    // Alamat backend 0078_API_memo diatur di app/build.gradle.kts (BASE_URL).
-    // - Emulator : http://10.0.2.2:3000/ (10.0.2.2 = localhost laptop)
-    // - HP fisik : IP laptop di jaringan yang sama (cek dengan ipconfig)
-    private val baseUrl = BuildConfig.BASE_URL
+    // Alamat backend 0078_API_memo, harus diakhiri "/".
+    // - HP fisik : IP laptop di jaringan yang sama (cek dengan ipconfig).
+    // - Emulator : "http://10.0.2.2:3000/" (10.0.2.2 = localhost laptop).
+    private val baseUrl = "http://10.211.169.214:3000/"
 
     private val tokenManager = TokenManager(context.applicationContext)
 

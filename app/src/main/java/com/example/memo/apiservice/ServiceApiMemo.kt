@@ -25,7 +25,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
- * Daftar endpoint REST API Memo (SRS Bab 4.4), relatif terhadap BASE_URL.
+ * Daftar endpoint REST API Memo (SRS Bab 4.4), relatif terhadap baseUrl di ContainerApp.
  * Jika server membalas status selain 2xx, Retrofit melempar HttpException.
  */
 interface ServiceApiMemo {
