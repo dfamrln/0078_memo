@@ -43,6 +43,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -67,6 +73,7 @@ fun HomeScreen(
     navigateToItemEntry: () -> Unit,
     navigateToItemDetail: (Int) -> Unit,
     navigateToLabel: () -> Unit,
+    navigateToKeamanan: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     /** Id label yang diketuk di halaman Label; dipakai sekali sebagai filter (REQ-LBL-7). */
@@ -79,6 +86,7 @@ fun HomeScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val filterLabel by viewModel.filterLabel.collectAsStateWithLifecycle()
     val daftarLabel by viewModel.daftarLabel.collectAsStateWithLifecycle()
+    var menuTerbuka by remember { mutableStateOf(false) }
 
     // Muat ulang setiap kali halaman tampil, agar sinkron setelah tambah/edit/hapus.
     // Jika kembali dari halaman Label dengan label terpilih, langsung pakai sebagai filter.
@@ -98,8 +106,23 @@ fun HomeScreen(
                 title = stringResource(DestinasiHome.titleRes),
                 canNavigateBack = false,
                 actions = {
-                    TextButton(onClick = navigateToLabel) { Text("Label") }
-                    TextButton(onClick = onLogout) { Text("Keluar") }
+                    IconButton(onClick = { menuTerbuka = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+                    }
+                    DropdownMenu(expanded = menuTerbuka, onDismissRequest = { menuTerbuka = false }) {
+                        DropdownMenuItem(text = { Text("Label") }, onClick = {
+                            menuTerbuka = false
+                            navigateToLabel()
+                        })
+                        DropdownMenuItem(text = { Text("Pengaturan Keamanan") }, onClick = {
+                            menuTerbuka = false
+                            navigateToKeamanan()
+                        })
+                        DropdownMenuItem(text = { Text("Keluar") }, onClick = {
+                            menuTerbuka = false
+                            onLogout()
+                        })
+                    }
                 }
             )
         },

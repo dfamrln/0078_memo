@@ -23,6 +23,7 @@ import com.example.memo.route.DestinasiDetail
 import com.example.memo.route.DestinasiEdit
 import com.example.memo.route.DestinasiEntry
 import com.example.memo.route.DestinasiHome
+import com.example.memo.route.DestinasiKeamanan
 import com.example.memo.route.DestinasiLabel
 import com.example.memo.route.DestinasiLogin
 import com.example.memo.route.DestinasiRegister
@@ -30,6 +31,7 @@ import com.example.memo.view.DetailCatatanScreen
 import com.example.memo.view.EditCatatanScreen
 import com.example.memo.view.EntryCatatanScreen
 import com.example.memo.view.HomeScreen
+import com.example.memo.view.KeamananScreen
 import com.example.memo.view.LabelScreen
 import com.example.memo.view.LoginScreen
 import com.example.memo.view.RegisterScreen
@@ -104,11 +106,19 @@ fun HostNavigasi(
                 navigateToLabel = {
                     navController.navigate(DestinasiLabel.route) { launchSingleTop = true }
                 },
+                navigateToKeamanan = {
+                    navController.navigate(DestinasiKeamanan.route) { launchSingleTop = true }
+                },
                 onLogout = onLogout,
                 labelDariHalamanLabel = labelTerpilih,
                 onLabelDariHalamanLabelDipakai = {
                     backStackEntry.savedStateHandle[DestinasiLabel.hasilFilterLabel] = null
                 }
+            )
+        }
+        composable(DestinasiKeamanan.route) {
+            KeamananScreen(
+                navigateBack = { navController.popBackStack(DestinasiKeamanan.route, inclusive = true) }
             )
         }
         composable(DestinasiLabel.route) {
