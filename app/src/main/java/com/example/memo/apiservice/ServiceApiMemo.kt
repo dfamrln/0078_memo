@@ -2,8 +2,11 @@ package com.example.memo.apiservice
 
 import com.example.memo.modeldata.DataCatatan
 import com.example.memo.modeldata.DataId
+import com.example.memo.modeldata.DataItemChecklist
 import com.example.memo.modeldata.DetailCatatan
 import com.example.memo.modeldata.RequestCatatan
+import com.example.memo.modeldata.RequestItemChecklist
+import com.example.memo.modeldata.RequestUbahItem
 import com.example.memo.modeldata.RequestLabel
 import com.example.memo.modeldata.RequestStatus
 import com.example.memo.modeldata.DataLabel
@@ -70,6 +73,29 @@ interface ServiceApiMemo {
 
     @DELETE("api/catatan/{id}")
     suspend fun hapusSatuCatatan(@Path("id") id: Int): ResponseData<JsonElement>
+
+    // ===== Item checklist (REQ-CHK) =====
+
+    @GET("api/catatan/{id}/checklist")
+    suspend fun getChecklist(
+        @Path("id") idCatatan: Int,
+        @Query("search") search: String? = null
+    ): ResponseData<List<DataItemChecklist>>
+
+    @POST("api/catatan/{id}/checklist")
+    suspend fun postItemChecklist(
+        @Path("id") idCatatan: Int,
+        @Body requestItem: RequestItemChecklist
+    ): ResponseData<DataItemChecklist>
+
+    @PUT("api/checklist/{id}")
+    suspend fun editItemChecklist(
+        @Path("id") id: Int,
+        @Body requestUbahItem: RequestUbahItem
+    ): ResponseData<DataItemChecklist>
+
+    @DELETE("api/checklist/{id}")
+    suspend fun hapusItemChecklist(@Path("id") id: Int): ResponseData<JsonElement>
 
     @GET("api/label")
     suspend fun getLabel(@Query("search") search: String? = null): ResponseData<List<DataLabel>>

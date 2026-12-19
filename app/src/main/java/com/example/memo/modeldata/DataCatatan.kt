@@ -17,6 +17,9 @@ data class DataCatatan(
     @SerializedName("is_locked") val isLocked: Boolean,
     @SerializedName("ada_lampiran") val adaLampiran: Boolean,
     @SerializedName("ada_pengingat") val adaPengingat: Boolean,
+    /** REQ-CHK-3: jumlah item dan item selesai; null untuk catatan terkunci. */
+    @SerializedName("jumlah_item") val jumlahItem: Int? = null,
+    @SerializedName("item_selesai") val itemSelesai: Int? = null,
     @SerializedName("updated_at") val updatedAt: String?,
     val label: List<DataLabel>?
 )
@@ -72,6 +75,20 @@ data class RequestCatatan(
 )
 
 data class RequestItemChecklist(val teks: String)
+
+/** Body PUT /api/checklist/{id}. Field bernilai null tidak dikirim (REQ-CHK-4). */
+data class RequestUbahItem(
+    val teks: String? = null,
+    @SerializedName("is_checked") val isChecked: Boolean? = null,
+    val urutan: Int? = null
+)
+
+/** REQ-CHK-2: teks item wajib diisi dan maksimal 200 karakter. null berarti valid. */
+fun validasiTeksItem(teks: String): String? = when {
+    teks.isBlank() -> "Teks item wajib diisi"
+    teks.trim().length > 200 -> "Teks item maksimal 200 karakter"
+    else -> null
+}
 
 /** Body PATCH /api/catatan/{id}/status. */
 data class RequestStatus(val aksi: String)
