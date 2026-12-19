@@ -24,9 +24,16 @@ fun EditCatatanScreen(
     val daftarLabel by viewModel.daftarLabel.collectAsStateWithLifecycle()
     val jumlahItemChecklist by viewModel.jumlahItemChecklist.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.berhasil) {
-        if (uiState.berhasil) navigateBack()
+    val catatanTerkunci by viewModel.catatanTerkunci.collectAsStateWithLifecycle()
+    val harusDitutup by viewModel.harusDitutup.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.berhasil, harusDitutup) {
+        // harusDitutup: catatan terkunci kembali saat aplikasi ke background (REQ-LOCK-8)
+        if (uiState.berhasil || harusDitutup) navigateBack()
     }
+
+    // REQ-LOCK-9: form berisi isi catatan terkunci dilindungi FLAG_SECURE
+    LayarAman(aktif = catatanTerkunci)
 
     Scaffold(
         modifier = modifier,

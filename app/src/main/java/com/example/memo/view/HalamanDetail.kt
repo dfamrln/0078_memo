@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -62,6 +63,7 @@ import com.example.memo.route.DestinasiDetail
 import com.example.memo.viewmodel.DetailViewModel
 import com.example.memo.viewmodel.PenyediaViewModel
 import com.example.memo.viewmodel.StatusUiDetail
+import com.example.memo.viewmodel.TujuanPin
 
 /** Halaman detail catatan (REQ-CAT-4) dengan aksi sematkan, arsip, sampah, dan hapus permanen. */
 @Composable
@@ -76,6 +78,7 @@ fun DetailCatatanScreen(
     val selesai by viewModel.selesai.collectAsStateWithLifecycle()
     val sedangProses by viewModel.sedangProses.collectAsStateWithLifecycle()
     val checklist by viewModel.checklist.collectAsStateWithLifecycle()
+    val dialogPin by viewModel.dialogPin.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var konfirmasiHapus by rememberSaveable { mutableStateOf(false) }
     var menuTerbuka by remember { mutableStateOf(false) }
@@ -118,6 +121,10 @@ fun DetailCatatanScreen(
                             onHapusPermanen = {
                                 menuTerbuka = false
                                 konfirmasiHapus = true
+                            },
+                            onBukaKunciPermanen = {
+                                menuTerbuka = false
+                                viewModel.mintaBukaKunciPermanen()
                             }
                         )
                     }
@@ -142,6 +149,7 @@ fun DetailCatatanScreen(
                 onHapusPermanen = { konfirmasiHapus = true },
                 sedangProses = sedangProses,
                 modifier = modif,
+                onBukaDenganPin = viewModel::mintaBukaDenganPin,
                 bagianChecklist = {
                     BagianChecklist(
                         state = checklist,
@@ -156,6 +164,23 @@ fun DetailCatatanScreen(
                 }
             )
         }
+    }
+
+    // REQ-LOCK-9: isi catatan terkunci yang sudah dibuka dilindungi FLAG_SECURE
+    LayarAman(aktif = catatan != null && catatan.isLocked && !catatan.terkunci)
+
+    dialogPin?.let { d ->
+        DialogPin(
+            judul = if (d.tujuan == TujuanPin.Buka) "Catatan terkunci" else "Buka kunci permanen",
+            keterangan = if (d.tujuan == TujuanPin.Buka) "Masukkan PIN untuk membuka catatan ini."
+            else "Masukkan PIN. Setelah itu catatan tidak lagi terkunci.",
+            pin = d.pin,
+            error = d.error,
+            sedangProses = d.sedangProses,
+            onPinChange = viewModel::updatePin,
+            onKirim = viewModel::kirimPin,
+            onBatal = viewModel::tutupDialogPin
+        )
     }
 
     if (konfirmasiHapus) {
@@ -176,7 +201,8 @@ private fun MenuAksi(
     terbuka: Boolean,
     onTutup: () -> Unit,
     onAksi: (String) -> Unit,
-    onHapusPermanen: () -> Unit
+    onHapusPermanen: () -> Unit,
+    onBukaKunciPermanen: () -> Unit
 ) {
     DropdownMenu(expanded = terbuka, onDismissRequest = onTutup) {
         if (catatan.diSampah) {
@@ -193,6 +219,12 @@ private fun MenuAksi(
                 text = { Text(if (catatan.isArchived) "Keluarkan dari arsip" else "Arsipkan") },
                 onClick = { onAksi(if (catatan.isArchived) AksiCatatan.KELUARKAN_ARSIP else AksiCatatan.ARSIPKAN) }
             )
+            // REQ-LOCK-3: mengunci butuh PIN; membuka kunci permanen butuh verifikasi PIN
+            if (catatan.isLocked) {
+                DropdownMenuItem(text = { Text("Buka kunci permanen") }, onClick = onBukaKunciPermanen)
+            } else {
+                DropdownMenuItem(text = { Text("Kunci catatan") }, onClick = { onAksi(AksiCatatan.KUNCI) })
+            }
             DropdownMenuItem(text = { Text("Pindahkan ke Sampah") }, onClick = { onAksi(AksiCatatan.SAMPAH) })
         }
     }
@@ -208,7 +240,9 @@ private fun BodyDetailCatatan(
     sedangProses: Boolean,
     modifier: Modifier = Modifier,
     /** Bagian kelola item checklist untuk catatan checklist yang aktif (REQ-CHK). */
-    bagianChecklist: @Composable () -> Unit = {}
+    bagianChecklist: @Composable () -> Unit = {},
+    /** Tombol "Buka dengan PIN" pada catatan terkunci (REQ-LOCK-5). */
+    onBukaDenganPin: () -> Unit = {}
 ) {
     val warnaTeks = Color(0xFF1C1B1F)
     Column(
@@ -262,6 +296,9 @@ private fun BodyDetailCatatan(
                         "Catatan terkunci. Masukkan PIN untuk membuka.",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (!catatan.diSampah) {
+                        Button(onClick = onBukaDenganPin) { Text("Buka dengan PIN") }
+                    }
                 } else {
                     if (!catatan.isi.isNullOrBlank()) {
                         Text(catatan.isi, style = MaterialTheme.typography.bodyLarge)

@@ -8,8 +8,10 @@ import com.example.memo.modeldata.DataItemChecklist
 import com.example.memo.modeldata.DetailCatatan
 import com.example.memo.modeldata.RequestUbahItem
 import com.example.memo.modeldata.TipeCatatan
+import com.example.memo.modeldata.validasiPin
 import com.example.memo.modeldata.validasiTeksItem
 import com.example.memo.repositori.RepositoryCatatan
+import com.example.memo.repositori.RepositoryPin
 import com.example.memo.repositori.toInfoError
 import com.example.memo.repositori.toPesanError
 import com.example.memo.route.DestinasiDetail
@@ -47,11 +49,23 @@ data class UIStateChecklist(
     val bisaDiurutkan: Boolean get() = kataKunci.isBlank()
 }
 
+/** Tujuan dialog PIN di halaman detail. */
+enum class TujuanPin { Buka, BukaPermanen }
+
+/** State dialog input PIN (REQ-LOCK-5). */
+data class UIStateDialogPin(
+    val tujuan: TujuanPin,
+    val pin: String = "",
+    val error: String? = null,
+    val sedangProses: Boolean = false
+)
+
 /** Halaman detail catatan beserta aksi status (REQ-CAT-4, REQ-CAT-6, REQ-CAT-7) dan item checklist. */
 @OptIn(FlowPreview::class)
 class DetailViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repositoryCatatan: RepositoryCatatan
+    private val repositoryCatatan: RepositoryCatatan,
+    private val repositoryPin: RepositoryPin
 ) : ViewModel() {
 
     val idCatatan: Int = checkNotNull(savedStateHandle[DestinasiDetail.itemIdArg])
@@ -77,9 +91,25 @@ class DetailViewModel(
 
     private var jobItem: Job? = null
 
+    private val _dialogPin = MutableStateFlow<UIStateDialogPin?>(null)
+    val dialogPin: StateFlow<UIStateDialogPin?> = _dialogPin.asStateFlow()
+
+    /** Dialog PIN otomatis dibuka sekali saat catatan terkunci tampil; tidak dibuka lagi jika dibatalkan. */
+    private var dialogPinSudahDitawarkan = false
+
     init {
         // REQ-CHK-6: hasil pencarian item diperbarui saat pengguna mengetik (jeda 300 ms)
         kataKunciItem.drop(1).debounce(300).onEach { loadItem() }.launchIn(viewModelScope)
+        // REQ-LOCK-8: saat aplikasi ke background, catatan terkunci yang sedang terbuka ditutup lagi
+        repositoryPin.kunciUlang.drop(1).onEach {
+            val detail = detailSekarang()
+            if (detail != null && detail.isLocked && !detail.terkunci) {
+                dialogPinSudahDitawarkan = false
+                _checklist.update { it.copy(items = emptyList(), kataKunci = "") }
+                kataKunciItem.value = ""
+                loadCatatan()
+            }
+        }.launchIn(viewModelScope)
     }
 
     fun loadCatatan() {
@@ -92,6 +122,11 @@ class DetailViewModel(
                     _checklist.update { it.copy(items = detail.checklist.orEmpty()) }
                 } else if (bisaKelolaItem(detail)) {
                     loadItem()
+                }
+                // REQ-LOCK-5: catatan terkunci langsung menampilkan dialog input PIN
+                if (detail.terkunci && !detail.diSampah && !dialogPinSudahDitawarkan) {
+                    dialogPinSudahDitawarkan = true
+                    _dialogPin.value = UIStateDialogPin(TujuanPin.Buka)
                 }
                 StatusUiDetail.Success(detail)
             } catch (e: CancellationException) {
@@ -255,6 +290,8 @@ class DetailViewModel(
                     AksiCatatan.KELUARKAN_ARSIP -> "Catatan dikeluarkan dari Arsip"
                     AksiCatatan.SAMPAH -> "Catatan dipindah ke Sampah"
                     AksiCatatan.PULIHKAN -> "Catatan dipulihkan"
+                    AksiCatatan.KUNCI -> "Catatan dikunci"
+                    AksiCatatan.BUKA_KUNCI -> "Kunci catatan dibuka permanen"
                     else -> "Status catatan diperbarui"
                 }
                 if (aksi == AksiCatatan.SAMPAH) _selesai.value = true else loadCatatan()
@@ -283,6 +320,52 @@ class DetailViewModel(
                 _pesan.value = e.toPesanError()
             } finally {
                 _sedangProses.value = false
+            }
+        }
+    }
+
+    // ===== Kunci catatan dengan PIN (REQ-LOCK) =====
+
+    /** Tombol "Buka dengan PIN" pada catatan terkunci. */
+    fun mintaBukaDenganPin() {
+        _dialogPin.value = UIStateDialogPin(TujuanPin.Buka)
+    }
+
+    /** Menu "Buka kunci permanen": butuh verifikasi PIN dulu (REQ-LOCK-3). */
+    fun mintaBukaKunciPermanen() {
+        _dialogPin.value = UIStateDialogPin(TujuanPin.BukaPermanen)
+    }
+
+    fun updatePin(pin: String) {
+        _dialogPin.update { it?.copy(pin = pin.filter(Char::isDigit).take(6), error = null) }
+    }
+
+    fun tutupDialogPin() {
+        if (_dialogPin.value?.sedangProses == true) return
+        _dialogPin.value = null
+    }
+
+    /** REQ-LOCK-7: PIN diverifikasi server. Jika salah, tampil pesan "PIN salah". */
+    fun kirimPin() {
+        val state = _dialogPin.value ?: return
+        validasiPin(state.pin)?.let { error ->
+            _dialogPin.value = state.copy(error = error)
+            return
+        }
+        _dialogPin.value = state.copy(sedangProses = true, error = null)
+        viewModelScope.launch {
+            try {
+                repositoryPin.verifikasiPin(state.pin)
+                _dialogPin.value = null
+                when (state.tujuan) {
+                    TujuanPin.Buka -> loadCatatan()
+                    TujuanPin.BukaPermanen -> ubahStatus(AksiCatatan.BUKA_KUNCI)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val info = e.toInfoError()
+                _dialogPin.update { it?.copy(sedangProses = false, pin = "", error = info.errorField["pin"] ?: info.pesan) }
             }
         }
     }

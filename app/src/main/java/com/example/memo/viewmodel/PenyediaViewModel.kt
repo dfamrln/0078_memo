@@ -13,7 +13,10 @@ fun CreationExtras.aplikasiMemo(): AplikasiMemo = (
 
 object PenyediaViewModel {
     val Factory = viewModelFactory {
-        initializer { SesiViewModel(aplikasiMemo().container.repositoryAuth) }
+        initializer {
+            SesiViewModel(aplikasiMemo().container.repositoryAuth, aplikasiMemo().container.repositoryPin)
+        }
+        initializer { KeamananViewModel(aplikasiMemo().container.repositoryPin) }
         initializer { LoginViewModel(aplikasiMemo().container.repositoryAuth) }
         initializer { RegisterViewModel(aplikasiMemo().container.repositoryAuth) }
         initializer {
@@ -32,14 +35,16 @@ object PenyediaViewModel {
         initializer {
             DetailViewModel(
                 this.createSavedStateHandle(),
-                aplikasiMemo().container.repositoryCatatan
+                aplikasiMemo().container.repositoryCatatan,
+                aplikasiMemo().container.repositoryPin
             )
         }
         initializer {
             EditViewModel(
                 this.createSavedStateHandle(),
                 aplikasiMemo().container.repositoryCatatan,
-                aplikasiMemo().container.repositoryLabel
+                aplikasiMemo().container.repositoryLabel,
+                aplikasiMemo().container.repositoryPin
             )
         }
     }

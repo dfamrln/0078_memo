@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -218,6 +219,25 @@ fun FormInputCatatan(
             enabled = enabled,
             onPilih = { onValueChange(detailForm.copy(warna = it)) }
         )
+
+        // Kunci catatan sejak dibuat (butuh PIN di Pengaturan Keamanan, REQ-LOCK-3)
+        if (catatanBaru) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Kunci catatan", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "Isi hanya tampil setelah PIN dimasukkan.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = detailForm.isLocked,
+                    onCheckedChange = { onValueChange(detailForm.copy(isLocked = it)) },
+                    enabled = enabled
+                )
+            }
+        }
 
         Text("Label (opsional)", style = MaterialTheme.typography.labelLarge)
         if (daftarLabel.isEmpty()) {

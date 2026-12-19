@@ -10,6 +10,7 @@ import com.example.memo.modeldata.toRequestCatatan
 import com.example.memo.modeldata.validasi
 import com.example.memo.repositori.RepositoryCatatan
 import com.example.memo.repositori.RepositoryLabel
+import com.example.memo.repositori.RepositoryPin
 import com.example.memo.repositori.toInfoError
 import com.example.memo.repositori.toPesanError
 import com.example.memo.route.DestinasiEdit
@@ -17,6 +18,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,7 +28,8 @@ import kotlinx.coroutines.launch
 class EditViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositoryCatatan: RepositoryCatatan,
-    private val repositoryLabel: RepositoryLabel
+    private val repositoryLabel: RepositoryLabel,
+    repositoryPin: RepositoryPin
 ) : ViewModel() {
 
     private val idCatatan: Int = checkNotNull(savedStateHandle[DestinasiEdit.itemIdArg])
@@ -39,10 +44,22 @@ class EditViewModel(
     private val _jumlahItemChecklist = MutableStateFlow(0)
     val jumlahItemChecklist: StateFlow<Int> = _jumlahItemChecklist.asStateFlow()
 
+    /** true jika catatan yang diubah adalah catatan terkunci: halaman memakai FLAG_SECURE (REQ-LOCK-9). */
+    private val _catatanTerkunci = MutableStateFlow(false)
+    val catatanTerkunci: StateFlow<Boolean> = _catatanTerkunci.asStateFlow()
+
+    /** true jika form harus ditutup karena catatan terkunci kembali (REQ-LOCK-8). */
+    private val _harusDitutup = MutableStateFlow(false)
+    val harusDitutup: StateFlow<Boolean> = _harusDitutup.asStateFlow()
+
     init {
+        repositoryPin.kunciUlang.drop(1).onEach {
+            if (_catatanTerkunci.value) _harusDitutup.value = true
+        }.launchIn(viewModelScope)
         viewModelScope.launch {
             try {
                 val detail = repositoryCatatan.getSatuCatatan(idCatatan)
+                _catatanTerkunci.value = detail.isLocked
                 _jumlahItemChecklist.value = detail.checklist.orEmpty().size
                 _uiState.value = if (detail.terkunci) {
                     UIStateCatatan(pesanError = "Catatan terkunci. Buka dengan PIN terlebih dahulu.", formSiap = false)

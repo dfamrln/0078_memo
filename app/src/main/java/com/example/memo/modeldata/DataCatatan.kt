@@ -71,7 +71,9 @@ data class RequestCatatan(
     val warna: String,
     @SerializedName("label_ids") val labelIds: List<Int>,
     /** Hanya dikirim saat membuat catatan checklist baru. */
-    val checklist: List<RequestItemChecklist>? = null
+    val checklist: List<RequestItemChecklist>? = null,
+    /** Hanya dikirim saat membuat catatan baru; mengunci membutuhkan PIN (REQ-LOCK-3). */
+    @SerializedName("is_locked") val isLocked: Boolean? = null
 )
 
 data class RequestItemChecklist(val teks: String)
@@ -115,6 +117,9 @@ object AksiCatatan {
     const val KELUARKAN_ARSIP = "keluarkan_arsip"
     const val SAMPAH = "sampah"
     const val PULIHKAN = "pulihkan"
+    /** REQ-LOCK-3: mengunci butuh PIN; membuka kunci permanen butuh verifikasi PIN. */
+    const val KUNCI = "kunci"
+    const val BUKA_KUNCI = "buka_kunci"
 }
 
 /** REQ-CAT-1: pilihan warna tetap untuk catatan. */
@@ -135,7 +140,9 @@ data class DetailFormCatatan(
     val warna: String = WarnaCatatan.BAWAAN,
     val labelIds: Set<Int> = emptySet(),
     /** Item checklist baru, hanya untuk catatan baru bertipe checklist. */
-    val checklist: List<String> = emptyList()
+    val checklist: List<String> = emptyList(),
+    /** Kunci catatan sejak dibuat (hanya pada form catatan baru). */
+    val isLocked: Boolean = false
 )
 
 fun DetailFormCatatan.toRequestCatatan(sertakanChecklist: Boolean): RequestCatatan = RequestCatatan(
@@ -146,7 +153,9 @@ fun DetailFormCatatan.toRequestCatatan(sertakanChecklist: Boolean): RequestCatat
     labelIds = labelIds.toList(),
     checklist = if (sertakanChecklist && tipe == TipeCatatan.CHECKLIST) {
         checklist.filter { it.isNotBlank() }.map { RequestItemChecklist(it.trim()) }
-    } else null
+    } else null,
+    // sertakanChecklist bernilai true hanya untuk catatan baru; kunci diatur lewat menu pada catatan lama
+    isLocked = if (sertakanChecklist && isLocked) true else null
 )
 
 fun DetailCatatan.toDetailFormCatatan(): DetailFormCatatan = DetailFormCatatan(
